@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Saved Profiles</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 40px 16px;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .page-header h1 { font-size: 2rem; font-weight: 700; color: #fff; }
+    .page-header p  { color: #94a3b8; margin-top: 8px; font-size: 0.95rem; }
+    .accent { color: #38bdf8; }
+
+    .nav-link {
+      display: inline-block;
+      margin-bottom: 28px;
+      color: #38bdf8;
+      text-decoration: none;
+      font-size: 0.88rem;
+    }
+    .nav-link:hover { text-decoration: underline; }
+
+    #profiles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .profile-card {
+      background: #1e2330;
+      border: 1px solid #2d3448;
+      border-radius: 14px;
+      padding: 24px;
+      transition: border-color 0.2s;
+    }
+    .profile-card:hover { border-color: #38bdf8; }
+
+    .profile-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .profile-id {
+      font-size: 0.72rem;
+      color: #475569;
+      background: #0f1117;
+      padding: 3px 8px;
+      border-radius: 20px;
+      border: 1px solid #2d3448;
+    }
+
+    .profile-name {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+    .profile-title {
+      font-size: 0.82rem;
+      color: #38bdf8;
+      margin-bottom: 10px;
+    }
+    .profile-meta {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-bottom: 14px;
+      line-height: 1.6;
+    }
+
+    .section-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+
+    .skills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .skill-tag {
+      background: #0f1117;
+      border: 1px solid #334155;
+      color: #94a3b8;
+      font-size: 0.74rem;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    .summary-text {
+      font-size: 0.82rem;
+      color: #94a3b8;
+      line-height: 1.6;
+      margin-bottom: 14px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-links { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .card-links a {
+      font-size: 0.78rem;
+      color: #38bdf8;
+      text-decoration: none;
+    }
+    .card-links a:hover { text-decoration: underline; }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 6px;
+      padding-top: 14px;
+      border-top: 1px solid #2d3448;
+    }
+    .card-date { font-size: 0.74rem; color: #475569; }
+
+    .btn-delete {
+      background: transparent;
+      border: 1px solid #450a0a;
+      color: #f87171;
+      font-size: 0.76rem;
+      padding: 5px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-delete:hover { background: #450a0a; }
+
+    #loading, #empty {
+      text-align: center;
+      color: #475569;
+      margin-top: 60px;
+      font-size: 0.95rem;
+    }
+
+    #toast {
+      display: none;
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 14px 28px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      z-index: 999;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    #toast.success { background: #064e3b; color: #6ee7b7; border: 1px solid #065f46; }
+    #toast.error   { background: #450a0a; color: #fca5a5; border: 1px solid #7f1d1d; }
+
+    .count-badge {
+      display: inline-block;
+      background: #0ea5e9;
+      color: #0f1117;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 20px;
+      margin-left: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-header">
+  <h1>Saved <span class="accent">Profiles</span> <span id="count-badge" class="count-badge" style="display:none"></span></h1>
+  <p>All resume profiles stored in MySQL database</p>
+</div>
+
+<div style="max-width:1100px;margin:0 auto 24px;">
+  <a class="nav-link" href="/">← Submit a new profile</a>
+</div>
+
+<div id="loading">Loading profiles from database...</div>
+<div id="empty" style="display:none">No profiles yet. <a href="/" style="color:#38bdf8">Submit the first one →</a></div>
+<div id="profiles-grid"></div>
+
+<div id="toast"></div>
+
+<script>
+  const grid = document.getElementById('profiles-grid');
+  const toast = document.getElementById('toast');
+
+  function showToast(msg, type) {
+    toast.textContent = msg;
+    toast.className = type;
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 3500);
+  }
+
+  function initials(name) {
+    return name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+  }
+
+  function formatDate(ts) {
+    return new Date(ts).toLocaleDateString('en-IN', {
+      day: 'numeric', month: 'short', year: 'numeric'
+    });
+  }
+
+  function skillTags(skills) {
+    if (!skills) return '';
+    return skills.split(/[,\n]+/)
+      .map(s => s.trim()).filter(Boolean).slice(0, 6)
+      .map(s => `<span class="skill-tag">${s}</span>`).join('');
+  }
+
+  function renderCard(p) {
+    return `
+      <div class="profile-card" id="card-${p.id}">
+        <div class="profile-top">
+          <div class="avatar">${initials(p.full_name)}</div>
+          <span class="profile-id">#${p.id}</span>
+        </div>
+        <div class="profile-name">${p.full_name}</div>
+        <div class="profile-title">${p.job_title || 'No title'}</div>
+        <div class="profile-meta">
+          ${p.email ? '📧 ' + p.email + '<br/>' : ''}
+          ${p.phone ? '📞 ' + p.phone + '<br/>' : ''}
+          ${p.location ? '📍 ' + p.location : ''}
+        </div>
+        ${p.summary ? `<div class="summary-text">${p.summary}</div>` : ''}
+        ${p.skills ? `
+          <div class="section-label">Skills</div>
+          <div class="skills-wrap">${skillTags(p.skills)}</div>
+        ` : ''}
+        ${p.education ? `
+          <div class="section-label">Education</div>
+          <div style="font-size:0.8rem;color:#94a3b8;margin-bottom:14px">${p.education}</div>
+        ` : ''}
+        ${(p.linkedin || p.github) ? `
+          <div class="card-links">
+            ${p.linkedin ? `<a href="${p.linkedin}" target="_blank">🔗 LinkedIn</a>` : ''}
+            ${p.github ? `<a href="${p.github}" target="_blank">🐱 GitHub</a>` : ''}
+          </div>
+        ` : ''}
+        <div class="card-footer">
+          <span class="card-date">Saved ${formatDate(p.created_at)}</span>
+          <button class="btn-delete" onclick="deleteProfile(${p.id})">Delete</button>
+        </div>
+      </div>
+    `;
+  }
+
+  async function loadProfiles() {
+    try {
+      const res = await fetch('/api/profiles');
+      const result = await res.json();
+
+      document.getElementById('loading').style.display = 'none';
+
+      if (!result.data || result.data.length === 0) {
+        document.getElementById('empty').style.display = 'block';
+        return;
+      }
+
+      const badge = document.getElementById('count-badge');
+      badge.textContent = result.data.length;
+      badge.style.display = 'inline-block';
+
+      grid.innerHTML = result.data.map(renderCard).join('');
+    } catch (err) {
+      document.getElementById('loading').textContent = '❌ Could not load profiles. Is the server running?';
+    }
+  }
+
+  async function deleteProfile(id) {
+    if (!confirm('Delete this profile from the database?')) return;
+    try {
+      const res = await fetch(`/api/profiles/${id}`, { method: 'DELETE' });
+      const result = await res.json();
+      if (result.success) {
+        document.getElementById(`card-${id}`).remove();
+        showToast('🗑️ Profile deleted', 'success');
+        if (!grid.children.length) {
+          document.getElementById('empty').style.display = 'block';
+          document.getElementById('count-badge').style.display = 'none';
+        }
+      }
+    } catch (err) {
+      showToast('❌ Delete failed', 'error');
+    }
+  }
+
+  loadProfiles();
+</script>
+</body>
+</html>

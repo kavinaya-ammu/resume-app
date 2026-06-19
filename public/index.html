@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Resume Submission</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --card: #20232f;
+    --border: #2e3245;
+    --accent: #6c63ff;
+    --accent2: #a78bfa;
+    --text: #e2e4ef;
+    --muted: #7b7f99;
+    --success: #10b981;
+    --error: #f43f5e;
+    --radius: 12px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    min-height: 100vh;
+    padding: 40px 16px 80px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  header h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 2.4rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #6c63ff, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  header p { color: var(--muted); font-size: 14px; }
+
+  .container { max-width: 720px; margin: 0 auto; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    margin: 32px 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media(max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+
+  label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  input, textarea {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    padding: 11px 14px;
+    width: 100%;
+    transition: border-color 0.2s;
+    outline: none;
+    resize: vertical;
+  }
+  input:focus, textarea:focus { border-color: var(--accent); }
+  input::placeholder, textarea::placeholder { color: var(--muted); opacity: 0.6; }
+
+  textarea { min-height: 90px; }
+
+  .required-star { color: var(--accent2); margin-left: 2px; }
+
+  .btn-submit {
+    display: block;
+    width: 100%;
+    margin-top: 36px;
+    padding: 15px;
+    background: var(--accent);
+    color: #fff;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: var(--radius);
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: background 0.2s, transform 0.1s;
+  }
+  .btn-submit:hover { background: #574fd6; }
+  .btn-submit:active { transform: scale(0.98); }
+  .btn-submit:disabled { background: var(--border); color: var(--muted); cursor: not-allowed; }
+
+  #toast {
+    display: none;
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 14px 28px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 999;
+    min-width: 280px;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+    animation: slidein 0.3s ease;
+  }
+  #toast.success { background: var(--success); color: #fff; }
+  #toast.error   { background: var(--error);   color: #fff; }
+  @keyframes slidein { from { opacity:0; bottom:10px; } to { opacity:1; bottom:30px; } }
+
+  .view-link {
+    text-align: center;
+    margin-top: 20px;
+  }
+  .view-link a {
+    color: var(--accent2);
+    font-size: 13px;
+    text-decoration: none;
+  }
+  .view-link a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Resume Profile</h1>
+  <p>Fill in your details below — your data will be stored in MySQL</p>
+</header>
+
+<div class="container">
+  <div id="form-wrapper">
+
+    <div class="section-label">Personal Info</div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Full Name <span class="required-star">*</span></label>
+        <input type="text" id="full_name" placeholder="e.g. Arun Kumar" required/>
+      </div>
+      <div class="field">
+        <label>Email <span class="required-star">*</span></label>
+        <input type="email" id="email" placeholder="arun@email.com" required/>
+      </div>
+      <div class="field">
+        <label>Phone</label>
+        <input type="tel" id="phone" placeholder="+91 98765 43210"/>
+      </div>
+      <div class="field">
+        <label>Location</label>
+        <input type="text" id="location" placeholder="Chennai, India"/>
+      </div>
+    </div>
+
+    <div class="section-label">Profile Summary</div>
+    <div class="field">
+      <label>Summary</label>
+      <textarea id="summary" placeholder="A brief overview of who you are and what you bring..."></textarea>
+    </div>
+
+    <div class="section-label">Skills</div>
+    <div class="field">
+      <label>Skills</label>
+      <textarea id="skills" placeholder="Node.js, Docker, MySQL, React, Linux..."></textarea>
+    </div>
+
+    <div class="section-label">Experience</div>
+    <div class="field">
+      <label>Work Experience</label>
+      <textarea id="experience" style="min-height:120px" placeholder="Company · Role · Years&#10;e.g. TCS · Backend Developer · 2021–2024"></textarea>
+    </div>
+
+    <div class="section-label">Education</div>
+    <div class="field">
+      <label>Education</label>
+      <textarea id="education" placeholder="Degree · College · Year&#10;e.g. B.E. Computer Science · Anna University · 2021"></textarea>
+    </div>
+
+    <div class="section-label">Links</div>
+    <div class="grid-2">
+      <div class="field">
+        <label>LinkedIn</label>
+        <input type="url" id="linkedin" placeholder="https://linkedin.com/in/yourname"/>
+      </div>
+      <div class="field">
+        <label>GitHub</label>
+        <input type="url" id="github" placeholder="https://github.com/yourname"/>
+      </div>
+    </div>
+
+    <button class="btn-submit" id="submit-btn" onclick="submitResume()">
+      Save to Database
+    </button>
+
+    <div class="view-link">
+      <a href="/profiles" target="_blank">View all submitted resumes (JSON) →</a>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  async function submitResume() {
+    const btn = document.getElementById('submit-btn');
+    const get = id => document.getElementById(id).value.trim();
+
+    const data = {
+      full_name:  get('full_name'),
+      email:      get('email'),
+      phone:      get('phone'),
+      location:   get('location'),
+      summary:    get('summary'),
+      skills:     get('skills'),
+      experience: get('experience'),
+      education:  get('education'),
+      linkedin:   get('linkedin'),
+      github:     get('github')
+    };
+
+    if (!data.full_name || !data.email) {
+      showToast('Please fill in your name and email.', 'error');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+
+    try {
+      const res = await fetch('/api/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      const result = await res.json();
+
+      if (result.success) {
+        showToast('✅ ' + result.message, 'success');
+        // Clear form after success
+        ['full_name','email','phone','location','summary','skills','experience','education','linkedin','github']
+          .forEach(id => document.getElementById(id).value = '');
+      } else {
+        showToast('❌ ' + result.message, 'error');
+      }
+    } catch (err) {
+      showToast('❌ Could not reach the server.', 'error');
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Save to Database';
+  }
+
+  function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = type;
+    t.style.display = 'block';
+    setTimeout(() => { t.style.display = 'none'; }, 4000);
+  }
+</script>
+</body>
+</html>
