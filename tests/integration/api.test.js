@@ -1,24 +1,10 @@
 // Integration test: exercises the actual Express app against a real MySQL
 // instance (the test container the Jenkinsfile spins up on port 3307).
-//
-// IMPORTANT -- one required refactor in server.js for this to work:
-// server.js currently (per package.json) both defines routes AND calls
-// app.listen(). Split that into two files so the app object is importable
-// without binding a port during tests:
-//
-//   app.js:                              server.js:
-//   const express = require('express');  const app = require('./app');
-//   const app = express();                const PORT = process.env.PORT || 3000;
-//   // ...your existing routes...          app.listen(PORT, () => {
-//   module.exports = app;                    console.log(`Listening on ${PORT}`);
-//                                          });
-//
-// Swap the route path below ('/') and assertions for whatever your real
-// resume form route actually is -- I didn't have visibility into the exact
-// server.js contents when writing this.
+// Uses the real routes from app.js: GET /, GET /profiles, POST /api/submit,
+// GET /api/profiles, DELETE /api/profiles/:id.
 
 const request = require('supertest');
-const app = require('../../app'); // see refactor note above
+const app = require('../../app');
 
 describe('Resume app integration', () => {
   test('GET / returns the resume form page', async () => {
@@ -26,12 +12,54 @@ describe('Resume app integration', () => {
     expect(res.status).toBe(200);
   });
 
-  // Example for a form submission route -- adjust path/fields to match yours
-  test.skip('POST /submit-resume stores a new resume in MySQL', async () => {
-    const res = await request(app)
-      .post('/submit-resume')
-      .send({ name: 'Charles', email: 'charles@example.com' });
+  test('GET /profiles returns the profiles list page', async () => {
+    const res = await request(app).get('/profiles');
     expect(res.status).toBe(200);
-    // Optionally query mysql2 directly here to assert the row was inserted
+  });
+
+  test('POST /api/submit rejects a request missing name and email', async () => {
+    const res = await request(app)
+      .post('/api/submit')
+      .send({ phone: '5551234567' });
+    expect(res.status).toBe(400);
+    expect(res.body.success).toBe(false);
+  });
+
+  let insertedId;
+
+  test('POST /api/submit stores a new profile in MySQL', async () => {
+    const res = await request(app)
+      .post('/api/submit')
+      .send({
+        full_name: 'Charles Integration Test',
+        email: 'charles.integration@example.com',
+        phone: '5551234567',
+        location: 'Chennai',
+        job_title: 'DevOps Engineer',
+        summary: 'Integration test profile',
+        skills: 'Jenkins, ArgoCD, Kubernetes',
+        experience: '5 years',
+        education: 'B.Tech',
+        linkedin: 'linkedin.com/in/example',
+        github: 'github.com/example'
+      });
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    insertedId = res.body.id;
+  });
+
+  test('GET /api/profiles includes the newly created profile', async () => {
+    const res = await request(app).get('/api/profiles');
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    const found = res.body.data.find((p) => p.id === insertedId);
+    expect(found).toBeDefined();
+    expect(found.email).toBe('charles.integration@example.com');
+  });
+
+  test('DELETE /api/profiles/:id removes the test profile', async () => {
+    const res = await request(app).delete(`/api/profiles/${insertedId}`);
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
   });
 });
