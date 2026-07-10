@@ -1,5 +1,7 @@
 // ESLint v9 flat config
+
 module.exports = [
+  // Application source files
   {
     files: ['**/*.js'],
     ignores: ['node_modules/**', 'reports/**'],
@@ -18,6 +20,22 @@ module.exports = [
       'no-unused-vars': 'warn',
       'no-undef': 'error',
       'no-console': 'off'
+    }
+  },
+
+  // Jest test files
+  {
+    files: ['tests/**/*.js'],
+    languageOptions: {
+      globals: {
+        describe: 'readonly',
+        test: 'readonly',
+        expect: 'readonly',
+        beforeAll: 'readonly',
+        afterAll: 'readonly',
+        beforeEach: 'readonly',
+        afterEach: 'readonly'
+      }
     }
   }
 ];
