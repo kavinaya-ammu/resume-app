@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: resume-app
-          image: charles1984/resume-app:v4
+          image: charles1984/resume-app:latest
           ports:
             - containerPort: 3000
           env:
