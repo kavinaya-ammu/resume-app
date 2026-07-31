@@ -41,13 +41,18 @@ spec:
           readinessProbe:
             exec:
               command: ["mysqladmin", "ping", "-h", "localhost"]
-            initialDelaySeconds: 15
+            initialDelaySeconds: 60
+            timeoutSeconds: 5
             periodSeconds: 10
+            failureThreshold: 6
+
           livenessProbe:
             exec:
               command: ["mysqladmin", "ping", "-h", "localhost"]
-            initialDelaySeconds: 30
+            initialDelaySeconds: 90
+            timeoutSeconds: 5
             periodSeconds: 20
+            failureThreshold: 6
       volumes:
         - name: mysql-storage
           persistentVolumeClaim:
