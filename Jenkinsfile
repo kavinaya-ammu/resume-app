@@ -32,6 +32,22 @@ pipeline {
         sh 'npm ci'
       }
     }
+	
+	stage('SonarQube Analysis') {
+    steps {
+        script {
+            def scannerHome = tool 'SonarScanner'
+            withSonarQubeEnv('SonarQube') {
+                sh """
+                    ${scannerHome}/bin/sonar-scanner \
+                      -Dsonar.projectKey=resume-app \
+                      -Dsonar.projectName=resume-app \
+                      -Dsonar.sources=.
+                """
+            }
+        }
+    }
+}
 
     stage('Lint') {
       // This is your "compile error" gate for a Node.js app -- catches
