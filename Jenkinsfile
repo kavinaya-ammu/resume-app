@@ -1,9 +1,6 @@
 pipeline {
     agent any
 
-    tools {
-        nodejs 'Node20'
-    }
 
     environment {
         IMAGE_NAME = 'charles1984/resume-app'
