@@ -188,38 +188,7 @@ stage('Push Docker Image') {
     }
 }
 
-        stage('E2E Tests') {
-            steps {
 
-                sh 'docker rm -f resume-selenium resume-app-e2e || true'
-
-                sh """
-                docker run -d \
-                --name resume-selenium \
-                -p 4444:4444 \
-                --shm-size=2g \
-                selenium/standalone-chrome
-                """
-
-                sh """
-                docker run -d \
-                --name resume-app-e2e \
-                --network host \
-                -e PORT=3000 \
-                ${IMAGE_NAME}:${IMAGE_TAG}
-                """
-
-                sh 'sleep 10'
-
-                sh 'npm run test:e2e'
-            }
-
-            post {
-                always {
-                    sh 'docker rm -f resume-selenium resume-app-e2e || true'
-                }
-            }
-        }
 
             stage('Deploy via ArgoCD') {
 
@@ -252,6 +221,44 @@ stage('Push Docker Image') {
             }
         }
 
+		stage('Wait for Kubernetes Deployment') {
+    steps {
+        sh '''
+        kubectl rollout status deployment/resume-app \
+        -n resume-app \
+        --timeout=180s
+        '''
+    }
+}
+
+		stage('Playwright E2E Test') {
+
+    steps {
+
+        script {
+            def nodePort = sh(
+                script: "kubectl get svc resume-app-service -n resume-app -o jsonpath='{.spec.ports[0].nodePort}'",
+                returnStdout: true
+            ).trim()
+
+            env.BASE_URL = "http://192.168.49.2:${nodePort}"
+
+            echo "Application URL: ${env.BASE_URL}"
+        }
+
+        sh '''
+        export BASE_URL=$BASE_URL
+        npx playwright test
+        '''
+    }
+
+    post {
+        always {
+            archiveArtifacts artifacts: 'playwright-report/**', allowEmptyArchive: true
+            archiveArtifacts artifacts: 'test-results/**', allowEmptyArchive: true
+        }
+    }
+}
     }
 
     post {
