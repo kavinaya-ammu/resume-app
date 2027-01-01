@@ -63,3 +63,9 @@ describe('Resume app integration', () => {
     expect(res.body.success).toBe(true);
   });
 });
+
+const db = require('../../db');
+
+afterAll((done) => {
+  db.end(done);
+});

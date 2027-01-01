@@ -9,6 +9,7 @@ spec:
   resources:
     requests:
       storage: 1Gi
+
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -17,11 +18,14 @@ metadata:
   namespace: resume-app
 spec:
   replicas: 1
+
   strategy:
     type: Recreate
+
   selector:
     matchLabels:
       app: mysql
+
   template:
     metadata:
       labels:
@@ -30,33 +34,50 @@ spec:
       containers:
         - name: mysql
           image: mysql:8.0
+
           ports:
-            - containerPort: 3306
+            - name: mysql
+              containerPort: 3306
+
           envFrom:
             - secretRef:
                 name: mysql-credentials
+
           volumeMounts:
             - name: mysql-storage
               mountPath: /var/lib/mysql
+
+          startupProbe:
+            exec:
+              command:
+                - mysqladmin
+                - ping
+                - -h
+                - "127.0.0.1"
+                - --connect-timeout=5
+            periodSeconds: 10
+            timeoutSeconds: 10
+            failureThreshold: 60
+
           readinessProbe:
             exec:
               command: ["mysqladmin", "ping", "-h", "localhost"]
-            initialDelaySeconds: 60
-            timeoutSeconds: 5
             periodSeconds: 10
+            timeoutSeconds: 10
             failureThreshold: 6
 
           livenessProbe:
             exec:
               command: ["mysqladmin", "ping", "-h", "localhost"]
-            initialDelaySeconds: 90
-            timeoutSeconds: 5
             periodSeconds: 20
+            timeoutSeconds: 10
             failureThreshold: 6
+
       volumes:
         - name: mysql-storage
           persistentVolumeClaim:
             claimName: mysql-pvc
+
 ---
 apiVersion: v1
 kind: Service
@@ -64,8 +85,10 @@ metadata:
   name: mysql-service
   namespace: resume-app
 spec:
+  type: ClusterIP
   selector:
     app: mysql
   ports:
-    - port: 3306
+    - name: mysql
+      port: 3306
       targetPort: 3306
