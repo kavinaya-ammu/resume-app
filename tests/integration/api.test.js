@@ -9,11 +9,17 @@ const app = require('../../app');
 describe('Resume app integration', () => {
   test('GET / returns the resume form page', async () => {
     const res = await request(app).get('/');
+    if (res.status >= 400) {
+      console.error('API error:', res.status, res.body.message);
+    }
     expect(res.status).toBe(200);
   });
 
   test('GET /profiles returns the profiles list page', async () => {
     const res = await request(app).get('/profiles');
+    if (res.status >= 400) {
+      console.error('API error:', res.status, res.body.message);
+    }
     expect(res.status).toBe(200);
   });
 
@@ -43,6 +49,9 @@ describe('Resume app integration', () => {
         linkedin: 'linkedin.com/in/example',
         github: 'github.com/example'
       });
+    if (res.status >= 400) {
+      console.error('API error:', res.status, res.body.message);
+    }
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     insertedId = res.body.id;
@@ -50,6 +59,9 @@ describe('Resume app integration', () => {
 
   test('GET /api/profiles includes the newly created profile', async () => {
     const res = await request(app).get('/api/profiles');
+    if (res.status >= 400) {
+      console.error('API error:', res.status, res.body.message);
+    }
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
     const found = res.body.data.find((p) => p.id === insertedId);
@@ -59,6 +71,9 @@ describe('Resume app integration', () => {
 
   test('DELETE /api/profiles/:id removes the test profile', async () => {
     const res = await request(app).delete(`/api/profiles/${insertedId}`);
+    if (res.status >= 400) {
+      console.error('API error:', res.status, res.body.message);
+    }
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
   });
